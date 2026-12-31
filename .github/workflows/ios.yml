@@ -7,24 +7,22 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Unzip source if needed
+      - name: Unzip 4.9.1 source
         run: |
           set -e
-          if ! find . -name 'Xiangqi.xcodeproj' -maxdepth 4 | grep -q .; then
-            for z in *.zip; do
-              if [ -f "$z" ]; then unzip -o "$z" -d src_unzipped; fi
-            done
-          fi
+          for z in *v4.9.1.zip; do
+            if [ -f "$z" ]; then unzip -o "$z" -d src_unzipped; fi
+          done
           find . -name '*.xcodeproj' -maxdepth 6
       - name: Build unsigned app
         run: |
           set -e
-          PROJECT=$(find . -name 'Xiangqi.xcodeproj' | head -n 1)
-          if [ -z "$PROJECT" ]; then PROJECT=$(find . -name '*.xcodeproj' | head -n 1); fi
+          PROJECT=$(find src_unzipped -name 'Xiangqi.xcodeproj' | head -n 1)
+          if [ -z "$PROJECT" ]; then PROJECT=$(find . -name 'Xiangqi.xcodeproj' | head -n 1); fi
           echo "Project: $PROJECT"
           xcodebuild -list -project "$PROJECT"
           xcodebuild -project "$PROJECT" -scheme Xiangqi -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' build
